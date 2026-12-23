@@ -21,6 +21,43 @@ function readStored(key, fallback) {
   try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; }
   catch { return fallback; }
 }
+
+const DB_NAME = 'velune-audio-library';
+const STORE_NAME = 'uploaded-tracks';
+function openAudioDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function saveUploadedAudio(track, file) {
+  const db = await openAudioDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put({ ...track, audio: undefined, blob: file });
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+async function loadUploadedAudio() {
+  const db = await openAudioDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const request = tx.objectStore(STORE_NAME).getAll();
+    request.onsuccess = () => {
+      const restored = request.result.map(({ blob, ...track }) => ({ ...track, audio: URL.createObjectURL(blob) }));
+      db.close();
+      resolve(restored);
+    };
+    request.onerror = () => { db.close(); reject(request.error); };
+  });
+}
+
 function formatTime(seconds) {
   if (!Number.isFinite(seconds)) return '0:00';
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2,'0');
@@ -47,7 +84,17 @@ export default function App() {
   const audioRef = useRef(null);
   const uploadRef = useRef(null);
 
-  useEffect(() => { localStorage.setItem('velune-tracks', JSON.stringify(tracks.filter(t => !t.localFile))); }, [tracks]);
+  useEffect(() => {
+    localStorage.setItem('velune-tracks', JSON.stringify(tracks.filter(t => !t.localFile)));
+  }, [tracks]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadUploadedAudio()
+      .then(saved => { if (!cancelled && saved.length) setTracks(old => [...saved, ...old.filter(t => !t.localFile)]); })
+      .catch(() => { if (!cancelled) notify('Could not restore uploaded songs on this browser.'); });
+    return () => { cancelled = true; };
+  }, []);
   useEffect(() => { localStorage.setItem('velune-favorites', JSON.stringify(favorites)); }, [favorites]);
   useEffect(() => { localStorage.setItem('velune-playlists', JSON.stringify(playlists)); }, [playlists]);
 
@@ -115,15 +162,37 @@ export default function App() {
   function toggleFavorite(id) {
     setFavorites(old => old.includes(id) ? old.filter(x => x !== id) : [...old,id]);
   }
-  function uploadFiles(event) {
-    const files = Array.from(event.target.files || []);
-    const additions = files.filter(f => f.type.startsWith('audio/')).map((file,i) => ({
-      id:'local-'+Date.now()+'-'+i, title:file.name.replace(/\.[^.]+$/,''), artist:'Your library', album:'Local files',
-      duration:'—', cover:['linear-gradient(135deg,#6545a8,#d58aff)','linear-gradient(135deg,#15564d,#7cc9aa)','linear-gradient(135deg,#a84e27,#f4bd69)'][i%3],
-      audio:URL.createObjectURL(file), genre:'Your music', localFile:true
-    }));
-    if (!additions.length) notify('Please choose audio files such as MP3 or WAV.');
-    else { setTracks(old => [...additions,...old]); setActivePlaylist('all'); setTab('Home'); notify(additions.length+' song(s) added to your library'); }
+  async function uploadFiles(event) {
+    const files = Array.from(event.target.files || []).filter(file => file.type.startsWith('audio/'));
+    if (!files.length) {
+      notify('Please choose audio files such as MP3 or WAV.');
+      event.target.value = '';
+      return;
+    }
+    try {
+      const additions = [];
+      for (const [i, file] of files.entries()) {
+        const track = {
+          id: 'local-' + Date.now() + '-' + i,
+          title: file.name.replace(/\\.[^.]+$/, ''),
+          artist: 'Your library',
+          album: 'Local files',
+          duration: '—',
+          cover: ['linear-gradient(135deg,#6545a8,#d58aff)','linear-gradient(135deg,#15564d,#7cc9aa)','linear-gradient(135deg,#a84e27,#f4bd69)'][i % 3],
+          genre: 'Your music',
+          localFile: true
+        };
+        await saveUploadedAudio(track, file);
+        additions.push({ ...track, audio: URL.createObjectURL(file) });
+      }
+      setTracks(old => [...additions, ...old]);
+      setActivePlaylist('all');
+      setTab('Home');
+      notify(additions.length + ' song(s) saved to your library');
+    } catch (error) {
+      console.error('Audio save failed:', error);
+      notify('Could not save these files. Check browser storage space.');
+    }
     event.target.value = '';
   }
   function createPlaylist(event) {
