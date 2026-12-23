@@ -71,6 +71,10 @@ export default function App() {
   const [current, setCurrent] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [query, setQuery] = useState('');
+  const [youtubeResults, setYoutubeResults] = useState([]);
+  const [youtubeLoading, setYoutubeLoading] = useState(false);
+  const [youtubeError, setYoutubeError] = useState('');
+  const [youtubeVideo, setYoutubeVideo] = useState(null);
   const [tab, setTab] = useState('Home');
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -96,6 +100,25 @@ export default function App() {
     return () => { cancelled = true; };
   }, []);
   useEffect(() => { localStorage.setItem('velune-favorites', JSON.stringify(favorites)); }, [favorites]);
+
+  useEffect(() => {
+    if (tab !== 'Search' || query.trim().length < 2) {
+      setYoutubeResults([]); setYoutubeError(''); setYoutubeLoading(false); return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setYoutubeLoading(true); setYoutubeError('');
+      try {
+        const response = await fetch('/api/youtube-search?q=' + encodeURIComponent(query.trim()), { signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'YouTube search failed.');
+        setYoutubeResults(data.items || []);
+      } catch (error) {
+        if (error.name !== 'AbortError') setYoutubeError(error.message || 'Could not search YouTube.');
+      } finally { if (!controller.signal.aborted) setYoutubeLoading(false); }
+    }, 550);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query, tab]);
   useEffect(() => { localStorage.setItem('velune-playlists', JSON.stringify(playlists)); }, [playlists]);
 
   const visibleTracks = useMemo(() => {
@@ -242,6 +265,24 @@ export default function App() {
             <div className="section-head"><div><div className="eyebrow">{tab==='Search'?'EXPLORE YOUR SOUND':tab==='Liked Songs'?'YOUR FAVOURITES':'CURATED FOR YOU'}</div><h2>{activeTitle}</h2></div>{tab==='Home' && <button className="text-link" onClick={()=>setTab('Your Library')}>View library <span>↗</span></button>}</div>
             {tab==='Home' && activePlaylist==='all' && !query && <div className="mood-row"><button className="mood-chip selected" onClick={()=>setQuery('')}>For you</button><button className="mood-chip" onClick={()=>setQuery('Electronic')}>Electronic</button><button className="mood-chip" onClick={()=>setQuery('Chill')}>Chill</button><button className="mood-chip" onClick={()=>setQuery('Pop')}>Pop</button><button className="mood-chip" onClick={()=>setQuery('Indie')}>Indie</button></div>}
             {tab==='Home' && activePlaylist==='all' && !query && <div className="playlist-grid">{playlists.slice(0,4).map((p,i)=><button className="feature-card" key={p.id} onClick={()=>{setActivePlaylist(p.id);setTab('Your Library')}}><span className="feature-art" style={{background:p.color}}><span>{p.icon}</span><i>{String(i+1).padStart(2,'0')}</i></span><span className="feature-info"><b>{p.name}</b><small>{p.subtitle}</small></span><span className="feature-play"><Play size={16} fill="currentColor"/></span></button>)}</div>}
+            {tab === 'Search' && query.trim().length >= 2 && <section className="youtube-search-section">
+              <div className="youtube-section-title"><span>YOUTUBE RESULTS</span><small>Search videos from YouTube</small></div>
+              {youtubeLoading && <p className="youtube-status">Searching YouTube…</p>}
+              {youtubeError && <p className="youtube-status youtube-error">{youtubeError}</p>}
+              {!youtubeLoading && !youtubeError && youtubeResults.length === 0 && <p className="youtube-status">No YouTube results yet. Try another search.</p>}
+              <div className="youtube-results">
+                {youtubeResults.map(video => <button className="youtube-result" key={video.id} onClick={() => { setYoutubeVideo(video); setPlaying(false); }}>
+                  <img src={video.thumbnail} alt="" loading="lazy"/>
+                  <span className="youtube-result-meta"><b>{video.title}</b><small>{video.channelTitle}</small></span>
+                  <span className="youtube-result-play"><Play size={16} fill="currentColor"/></span>
+                </button>)}
+              </div>
+              {youtubeVideo && <div className="youtube-player-panel">
+                <div className="youtube-playing-label">NOW PLAYING ON YOUTUBE <button onClick={() => setYoutubeVideo(null)} aria-label="Close YouTube player"><X size={16}/></button></div>
+                <div className="youtube-embed"><iframe src={'https://www.youtube-nocookie.com/embed/' + youtubeVideo.id + '?autoplay=1&rel=0'} title={youtubeVideo.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>
+                <b className="youtube-video-title">{youtubeVideo.title}</b>
+              </div>}
+            </section>}
             <div className="track-heading"><span>TRACK</span><span>ALBUM</span><span>TIME</span><span/></div>
             <div className="track-list">
               {visibleTracks.length ? visibleTracks.map((track,index)=><div className={current?.id===track.id?'track-row current-track':'track-row'} key={track.id}>
