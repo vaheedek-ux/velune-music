@@ -6,7 +6,7 @@ const demoTracks = [
   { id:'demo-1', title:'Midnight City', artist:'M83', album:'Hurry Up, We’re Dreaming', duration:'4:03', cover:'linear-gradient(135deg,#382c75,#e06c8c)', audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', genre:'Electronic' },
   { id:'demo-2', title:'Weightless', artist:'Ambient Radio', album:'Slow Motion', duration:'5:12', cover:'linear-gradient(135deg,#154b58,#7ab8a5)', audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', genre:'Chill' },
   { id:'demo-3', title:'Golden Hour', artist:'JVKE', album:'this is what ____ feels like', duration:'3:29', cover:'linear-gradient(135deg,#a84e27,#f4b65c)', audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', genre:'Pop' },
-  { id:'demo-4', title:'Night Drive', artist:'Velune Radio', album:'After Hours', duration:'4:46', cover:'linear-gradient(135deg,#17234f,#5d8acb)', audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', genre:'Electronic' },
+  { id:'demo-4', title:'Night Drive', artist:'VYBE Radio', album:'After Hours', duration:'4:46', cover:'linear-gradient(135deg,#17234f,#5d8acb)', audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', genre:'Electronic' },
   { id:'demo-5', title:'Bloom', artist:'The Paper Kites', album:'twelvefour', duration:'3:31', cover:'linear-gradient(135deg,#31513d,#b2a16a)', audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3', genre:'Indie' },
   { id:'demo-6', title:'Ocean Eyes', artist:'Billie Eilish', album:'dont smile at me', duration:'3:20', cover:'linear-gradient(135deg,#174e70,#85b9c8)', audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3', genre:'Chill' }
 ];
@@ -163,7 +163,7 @@ export default function App() {
     return () => { audio.removeEventListener('timeupdate', update); audio.removeEventListener('loadedmetadata', loaded); audio.removeEventListener('ended', ended); };
   }, [current, repeat, visibleTracks, shuffle]);
 
-  function notify(message) { setToast(message); window.clearTimeout(window.__veluneToast); window.__veluneToast = window.setTimeout(() => setToast(''), 2400); }
+  function notify(message) { setToast(message); window.clearTimeout(window.__vybeToast); window.__vybeToast = window.setTimeout(() => setToast(''), 2400); }
   function nextTrack() {
     if (!visibleTracks.length) return;
     const index = visibleTracks.findIndex(t => t.id === current?.id);
@@ -213,7 +213,7 @@ export default function App() {
         const { error: insertError } = await supabase.from('music_tracks').insert({
           id,
           title,
-          artist: 'VELUNE community',
+          artist: 'VYBE community',
           album: 'Community uploads',
           duration: '—',
           cover,
@@ -232,7 +232,7 @@ export default function App() {
           id: 'cloud-' + id,
           cloudId: id,
           title,
-          artist: 'VELUNE community',
+          artist: 'VYBE community',
           album: 'Community uploads',
           duration: '—',
           cover,
@@ -267,7 +267,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#" onClick={e=>{e.preventDefault();setTab('Home');setActivePlaylist('all')}}><span className="brand-mark"><AudioLines size={21}/></span><span>VELUNE<span className="brand-dot">.</span></span></a>
+        <a className="brand" href="#" onClick={e=>{e.preventDefault();setTab('Home');setActivePlaylist('all')}}><span className="brand-mark"><AudioLines size={21}/></span><span>VYBE<span className="brand-dot">.</span></span></a>
         <div className="side-label">MENU</div>
         <nav className="nav-list">
           <button className={tab==='Home'?'nav-item active':'nav-item'} onClick={()=>{setTab('Home');setActivePlaylist('all')}}><Home size={19}/>Home</button>
@@ -278,7 +278,7 @@ export default function App() {
         <div className="side-heading"><span>YOUR COLLECTION</span><button className="icon-button tiny" onClick={()=>setShowCreate(true)} title="Create playlist"><Plus size={17}/></button></div>
         <button className="collection-link" onClick={()=>{setTab('Liked Songs');setActivePlaylist('liked')}}><span className="liked-icon"><Heart size={15} fill="currentColor"/></span><span>Liked Songs</span></button>
         <div className="playlist-nav">{playlists.map(p=><button key={p.id} className={activePlaylist===p.id?'playlist-link selected':'playlist-link'} onClick={()=>{setActivePlaylist(p.id);setTab('Your Library')}}>{p.name}</button>)}</div>
-        <div className="sidebar-bottom"><div className="mini-note"><Headphones size={17}/><span>Made for the moments<br/>that matter.</span></div><span className="side-version">VELUNE MUSIC · 2026</span></div>
+        <div className="sidebar-bottom"><div className="mini-note"><Headphones size={17}/><span>Made for the moments<br/>that matter.</span></div><span className="side-version">VYBE MUSIC · 2026</span></div>
       </aside>
 
       <main className="main-area">
@@ -328,7 +328,7 @@ export default function App() {
           </section>
 
           <section className="upload-strip"><div className="upload-icon"><Upload size={20}/></div><div><b>Bring your music into the mix</b><p>Upload MP3, WAV, or other audio files from your device.</p></div><button className="outline-button" onClick={()=>uploadRef.current?.click()}>Add music <Plus size={15}/></button></section>
-          <footer className="footer"><span>© 2026 VELUNE MUSIC</span><span>MADE FOR THE LOVE OF SOUND <span className="footer-heart">♥</span></span></footer>
+          <footer className="footer"><span>© 2026 VYBE MUSIC</span><span>MADE FOR THE LOVE OF SOUND <span className="footer-heart">♥</span></span></footer>
         </div>
       </main>
 
