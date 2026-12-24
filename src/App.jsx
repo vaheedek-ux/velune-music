@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AudioLines, Search, Home, Compass, Library, Heart, Plus, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, MoreHorizontal, Music2, ListMusic, Upload, X, Shuffle, Repeat2, ChevronDown, Headphones, Disc3 } from 'lucide-react';
+import { supabase } from './supabase';
 
 const demoTracks = [
   { id:'demo-1', title:'Midnight City', artist:'M83', album:'Hurry Up, We’re Dreaming', duration:'4:03', cover:'linear-gradient(135deg,#382c75,#e06c8c)', audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', genre:'Electronic' },
@@ -20,42 +21,6 @@ const initialPlaylists = [
 function readStored(key, fallback) {
   try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; }
   catch { return fallback; }
-}
-
-const DB_NAME = 'velune-audio-library';
-const STORE_NAME = 'uploaded-tracks';
-function openAudioDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-async function saveUploadedAudio(track, file) {
-  const db = await openAudioDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put({ ...track, audio: undefined, blob: file });
-    tx.oncomplete = () => { db.close(); resolve(); };
-    tx.onerror = () => { db.close(); reject(tx.error); };
-  });
-}
-async function loadUploadedAudio() {
-  const db = await openAudioDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readonly');
-    const request = tx.objectStore(STORE_NAME).getAll();
-    request.onsuccess = () => {
-      const restored = request.result.map(({ blob, ...track }) => ({ ...track, audio: URL.createObjectURL(blob) }));
-      db.close();
-      resolve(restored);
-    };
-    request.onerror = () => { db.close(); reject(request.error); };
-  });
 }
 
 function formatTime(seconds) {
@@ -94,9 +59,38 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    loadUploadedAudio()
-      .then(saved => { if (!cancelled && saved.length) setTracks(old => [...saved, ...old.filter(t => !t.localFile)]); })
-      .catch(() => { if (!cancelled) notify('Could not restore uploaded songs on this browser.'); });
+    async function loadSharedMusic() {
+      const { data, error } = await supabase
+        .from('music_tracks')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      const sharedTracks = (data || []).map(track => {
+        const { data: publicData } = supabase.storage
+          .from('velune-music')
+          .getPublicUrl(track.storage_path);
+        return {
+          id: 'cloud-' + track.id,
+          cloudId: track.id,
+          title: track.title,
+          artist: track.artist,
+          album: track.album,
+          duration: track.duration || '—',
+          cover: track.cover,
+          genre: track.genre || 'Community',
+          audio: publicData.publicUrl,
+          localFile: true,
+          cloudFile: true
+        };
+      });
+      if (!cancelled) {
+        setTracks(old => [...sharedTracks, ...old.filter(t => !t.cloudFile && !t.localFile)]);
+      }
+    }
+    loadSharedMusic().catch(error => {
+      console.error('Shared music load failed:', error);
+      if (!cancelled) notify('Could not load the shared music library.');
+    });
     return () => { cancelled = true; };
   }, []);
   useEffect(() => { localStorage.setItem('velune-favorites', JSON.stringify(favorites)); }, [favorites]);
@@ -195,26 +189,66 @@ export default function App() {
     try {
       const additions = [];
       for (const [i, file] of files.entries()) {
-        const track = {
-          id: 'local-' + Date.now() + '-' + i,
-          title: file.name.replace(/\\.[^.]+$/, ''),
-          artist: 'Your library',
-          album: 'Local files',
+        const id = typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : 'track-' + Date.now() + '-' + i;
+        const extension = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+        const storagePath = id + '.' + extension;
+        const title = file.name.replace(/\\.[^.]+$/, '');
+        const cover = [
+          'linear-gradient(135deg,#6545a8,#d58aff)',
+          'linear-gradient(135deg,#15564d,#7cc9aa)',
+          'linear-gradient(135deg,#a84e27,#f4bd69)'
+        ][i % 3];
+
+        const { error: uploadError } = await supabase.storage
+          .from('velune-music')
+          .upload(storagePath, file, {
+            contentType: file.type || 'audio/mpeg',
+            cacheControl: '3600',
+            upsert: false
+          });
+        if (uploadError) throw uploadError;
+
+        const { error: insertError } = await supabase.from('music_tracks').insert({
+          id,
+          title,
+          artist: 'VELUNE community',
+          album: 'Community uploads',
           duration: '—',
-          cover: ['linear-gradient(135deg,#6545a8,#d58aff)','linear-gradient(135deg,#15564d,#7cc9aa)','linear-gradient(135deg,#a84e27,#f4bd69)'][i % 3],
-          genre: 'Your music',
-          localFile: true
-        };
-        await saveUploadedAudio(track, file);
-        additions.push({ ...track, audio: URL.createObjectURL(file) });
+          cover,
+          genre: 'Community',
+          storage_path: storagePath
+        });
+        if (insertError) {
+          await supabase.storage.from('velune-music').remove([storagePath]);
+          throw insertError;
+        }
+
+        const { data: publicData } = supabase.storage
+          .from('velune-music')
+          .getPublicUrl(storagePath);
+        additions.push({
+          id: 'cloud-' + id,
+          cloudId: id,
+          title,
+          artist: 'VELUNE community',
+          album: 'Community uploads',
+          duration: '—',
+          cover,
+          genre: 'Community',
+          audio: publicData.publicUrl,
+          localFile: true,
+          cloudFile: true
+        });
       }
-      setTracks(old => [...additions, ...old]);
+      setTracks(old => [...additions, ...old.filter(t => !t.cloudFile)]);
       setActivePlaylist('all');
       setTab('Home');
-      notify(additions.length + ' song(s) saved to your library');
+      notify(additions.length + ' song(s) uploaded to the shared library');
     } catch (error) {
-      console.error('Audio save failed:', error);
-      notify('Could not save these files. Check browser storage space.');
+      console.error('Cloud music upload failed:', error);
+      notify(error.message || 'Could not upload music. Please try again.');
     }
     event.target.value = '';
   }
