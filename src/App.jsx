@@ -267,7 +267,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#" onClick={e=>{e.preventDefault();setTab('Home');setActivePlaylist('all')}}><span className="brand-mark"><AudioLines size={21}/></span><span>VYBE<span className="brand-dot">.</span></span></a>
+        <a className="brand" href="#" onClick={e=>{e.preventDefault();setTab('Home');setActivePlaylist('all')}}><span className="brand-mark"><AudioLines size={21}/></span><span>VYBE<span className="brand-dot">.</span> MUSIC</span></a>
         <div className="side-label">MENU</div>
         <nav className="nav-list">
           <button className={tab==='Home'?'nav-item active':'nav-item'} onClick={()=>{setTab('Home');setActivePlaylist('all')}}><Home size={19}/>Home</button>
