@@ -194,7 +194,7 @@ export default function App() {
           : 'track-' + Date.now() + '-' + i;
         const extension = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
         const storagePath = id + '.' + extension;
-        const title = file.name.replace(/\\.[^.]+$/, '');
+        const title = file.name.replace(/\.[^.]+$/, '');
         const cover = [
           'linear-gradient(135deg,#6545a8,#d58aff)',
           'linear-gradient(135deg,#15564d,#7cc9aa)',
