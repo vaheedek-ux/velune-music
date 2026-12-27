@@ -262,41 +262,41 @@ export default function App() {
     setTracks(old => old.map(t => t.id === track.id ? {...t, playlists:[...new Set([...(t.playlists||[]),playlistId])]} : t));
     notify('Added to playlist');
   }
-  const activeTitle = tab === 'Liked Songs' ? 'Liked Songs' : activePlaylist === 'all' ? (tab === 'Search' ? 'Search results' : 'Your sound, your space.') : playlists.find(p=>p.id===activePlaylist)?.name || 'Your music';
+  const activeTitle = tab === 'Liked Songs' ? 'Liked Songs' : activePlaylist === 'all' ? (tab === 'Search' ? 'Search results' : 'Selected frequencies.') : playlists.find(p=>p.id===activePlaylist)?.name || 'Your music';
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#" onClick={e=>{e.preventDefault();setTab('Home');setActivePlaylist('all')}}><span className="brand-mark"><AudioLines size={21}/></span><span>VYBE<span className="brand-dot">.</span> MUSIC</span></a>
-        <div className="side-label">MENU</div>
+        <a className="brand" href="#" onClick={e=>{e.preventDefault();setTab('Home');setActivePlaylist('all')}}><span className="brand-mark"><AudioLines size={21}/></span><span>VYBE<span className="brand-dot">®</span></span></a>
+        <div className="side-label">THE EXPERIENCE</div>
         <nav className="nav-list">
-          <button className={tab==='Home'?'nav-item active':'nav-item'} onClick={()=>{setTab('Home');setActivePlaylist('all')}}><Home size={19}/>Home</button>
-          <button className={tab==='Search'?'nav-item active':'nav-item'} onClick={()=>setTab('Search')}><Compass size={19}/>Discover</button>
-          <button className={tab==='Your Library'?'nav-item active':'nav-item'} onClick={()=>{setTab('Your Library');setActivePlaylist('all')}}><Library size={19}/>Your Library</button>
+          <button className={tab==='Home'?'nav-item active':'nav-item'} onClick={()=>{setTab('Home');setActivePlaylist('all')}}><Home size={19}/>Overview</button>
+          <button className={tab==='Search'?'nav-item active':'nav-item'} onClick={()=>setTab('Search')}><Compass size={19}/>Explore</button>
+          <button className={tab==='Your Library'?'nav-item active':'nav-item'} onClick={()=>{setTab('Your Library');setActivePlaylist('all')}}><Library size={19}/>Archive</button>
         </nav>
         <div className="side-divider"/>
-        <div className="side-heading"><span>YOUR COLLECTION</span><button className="icon-button tiny" onClick={()=>setShowCreate(true)} title="Create playlist"><Plus size={17}/></button></div>
+        <div className="side-heading"><span>YOUR SPACE</span><button className="icon-button tiny" onClick={()=>setShowCreate(true)} title="Create playlist"><Plus size={17}/></button></div>
         <button className="collection-link" onClick={()=>{setTab('Liked Songs');setActivePlaylist('liked')}}><span className="liked-icon"><Heart size={15} fill="currentColor"/></span><span>Liked Songs</span></button>
         <div className="playlist-nav">{playlists.map(p=><button key={p.id} className={activePlaylist===p.id?'playlist-link selected':'playlist-link'} onClick={()=>{setActivePlaylist(p.id);setTab('Your Library')}}>{p.name}</button>)}</div>
-        <div className="sidebar-bottom"><div className="mini-note"><Headphones size={17}/><span>Made for the moments<br/>that matter.</span></div><span className="side-version">VYBE MUSIC · 2026</span></div>
+        <div className="sidebar-bottom"><div className="mini-note"><Headphones size={17}/><span>A different point<br/>of view.</span></div><span className="side-version">VYBE MUSIC · 2026</span></div>
       </aside>
 
       <main className="main-area">
         <header className="topbar">
-          <div className="search-wrap"><Search size={18}/><input value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value)setTab('Search')}} placeholder="Search songs, artists, albums..." aria-label="Search music"/>{query && <button className="clear-search" onClick={()=>setQuery('')}><X size={15}/></button>}<kbd>⌘ K</kbd></div>
-          <div className="top-actions"><span className="premium-tag"><span/>YOUR PERSONAL SOUNDTRACK</span><button className="avatar" title="Your profile">V</button></div>
+          <div className="search-wrap"><Search size={18}/><input value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value)setTab('Search')}} placeholder="Search the universe..." aria-label="Search music"/>{query && <button className="clear-search" onClick={()=>setQuery('')}><X size={15}/></button>}<kbd>⌘ K</kbd></div>
+          <div className="top-actions"><span className="premium-tag"><span/>INDEPENDENT SOUND CULTURE</span><button className="avatar" title="Your profile">V</button></div>
         </header>
 
         <div className="content-scroll">
           {tab==='Home' && activePlaylist==='all' && !query && <section className="hero-banner">
             <div className="hero-orb orb-one"/><div className="hero-orb orb-two"/>
-            <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> THE SOUND OF NOW</div><h1>Find your<br/><em>frequency.</em></h1><p>A little escape. A new discovery. The perfect soundtrack to your day.</p><button className="primary-button" onClick={()=>playTrack(tracks[0])}><Play size={16} fill="currentColor"/> Start listening</button></div>
-            <div className="hero-art"><div className="hero-disc"><div className="disc-inner"><AudioLines size={43}/></div></div><div className="floating-label">NOW PLAYING<br/><b>YOUR NEXT FAVOURITE</b></div></div>
+            <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> THE SOUND OF NOW</div><h1>Beyond the<br/><em>ordinary.</em></h1><p>A living space for sound, discovery and the culture around it.</p><button className="primary-button" onClick={()=>playTrack(tracks[0])}><Play size={16} fill="currentColor"/> Enter the experience</button></div>
+            <div className="hero-art"><div className="hero-disc"><div className="disc-inner"><AudioLines size={43}/></div></div><div className="floating-label">VYBE®<br/><b>EXPERIENCE NO. 001</b></div></div>
             <div className="hero-index">01 <span>/</span> 04</div>
           </section>}
 
           <section className="section-block">
-            <div className="section-head"><div><div className="eyebrow">{tab==='Search'?'EXPLORE YOUR SOUND':tab==='Liked Songs'?'YOUR FAVOURITES':'CURATED FOR YOU'}</div><h2>{activeTitle}</h2></div>{tab==='Home' && <button className="text-link" onClick={()=>setTab('Your Library')}>View library <span>↗</span></button>}</div>
+            <div className="section-head"><div><div className="eyebrow">{tab==='Search'?'EXPLORE YOUR SOUND':tab==='Liked Songs'?'YOUR FAVOURITES':'THE SOUND ARCHIVE'}</div><h2>{activeTitle}</h2></div>{tab==='Home' && <button className="text-link" onClick={()=>setTab('Your Library')}>Explore archive <span>↗</span></button>}</div>
             {tab==='Home' && activePlaylist==='all' && !query && <div className="mood-row"><button className="mood-chip selected" onClick={()=>setQuery('')}>For you</button><button className="mood-chip" onClick={()=>setQuery('Electronic')}>Electronic</button><button className="mood-chip" onClick={()=>setQuery('Chill')}>Chill</button><button className="mood-chip" onClick={()=>setQuery('Pop')}>Pop</button><button className="mood-chip" onClick={()=>setQuery('Indie')}>Indie</button></div>}
             {tab==='Home' && activePlaylist==='all' && !query && <div className="playlist-grid">{playlists.slice(0,4).map((p,i)=><button className="feature-card" key={p.id} onClick={()=>{setActivePlaylist(p.id);setTab('Your Library')}}><span className="feature-art" style={{background:p.color}}><span>{p.icon}</span><i>{String(i+1).padStart(2,'0')}</i></span><span className="feature-info"><b>{p.name}</b><small>{p.subtitle}</small></span><span className="feature-play"><Play size={16} fill="currentColor"/></span></button>)}</div>}
             {tab === 'Search' && query.trim().length >= 2 && <section className="youtube-search-section">
@@ -327,8 +327,8 @@ export default function App() {
             </div>
           </section>
 
-          <section className="upload-strip"><div className="upload-icon"><Upload size={20}/></div><div><b>Bring your music into the mix</b><p>Upload MP3, WAV, or other audio files from your device.</p></div><button className="outline-button" onClick={()=>uploadRef.current?.click()}>Add music <Plus size={15}/></button></section>
-          <footer className="footer"><span>© 2026 VYBE MUSIC</span><span>MADE FOR THE LOVE OF SOUND <span className="footer-heart">♥</span></span></footer>
+          <section className="upload-strip"><div className="upload-icon"><Upload size={20}/></div><div><b>Add something to the archive</b><p>Contribute a sound. Add your own audio to the shared archive.</p></div><button className="outline-button" onClick={()=>uploadRef.current?.click()}>Contribute <Plus size={15}/></button></section>
+          <footer className="footer"><span>© 2026 VYBE MUSIC</span><span>A SPACE FOR SOUND & CULTURE <span className="footer-heart">♥</span></span></footer>
         </div>
       </main>
 
