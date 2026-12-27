@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AudioLines, Search, Home, Compass, Library, Heart, Plus, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, MoreHorizontal, Music2, ListMusic, Upload, X, Shuffle, Repeat2, ChevronDown, Headphones, Disc3 } from 'lucide-react';
+import { AudioLines, Search, Home, Compass, Library, Heart, Plus, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, MoreHorizontal, Music2, ListMusic, Upload, X, Shuffle, Repeat2, ChevronDown, Headphones, Disc3, Clock3, LogOut, UserRound } from 'lucide-react';
 import { supabase } from './supabase';
 
 const demoTracks = [
@@ -34,6 +34,14 @@ export default function App() {
   const [playlists, setPlaylists] = useState(() => readStored('velune-playlists', initialPlaylists));
   const [activePlaylist, setActivePlaylist] = useState('all');
   const [current, setCurrent] = useState(null);
+  const [authUser, setAuthUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('signin');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [recentTracks, setRecentTracks] = useState(() => readStored('velune-recent', []));
   const [playing, setPlaying] = useState(false);
   const [query, setQuery] = useState('');
   const [youtubeResults, setYoutubeResults] = useState([]);
@@ -94,6 +102,47 @@ export default function App() {
     return () => { cancelled = true; };
   }, []);
   useEffect(() => { localStorage.setItem('velune-favorites', JSON.stringify(favorites)); }, [favorites]);
+  useEffect(() => { localStorage.setItem('velune-recent', JSON.stringify(recentTracks)); }, [recentTracks]);
+
+  useEffect(() => {
+    let alive = true;
+    const loadAccountState = async (user) => {
+      if (!user) { if (alive) setAuthReady(true); return; }
+      const { data, error } = await supabase.from('user_music_state').select('favorites, playlists, recent').eq('user_id', user.id).maybeSingle();
+      if (!alive) return;
+      if (error) { console.error('Account library load failed:', error); notify('Could not sync your account library.'); }
+      else if (data) {
+        setFavorites(Array.isArray(data.favorites) ? data.favorites : []);
+        setPlaylists(Array.isArray(data.playlists) && data.playlists.length ? data.playlists : initialPlaylists);
+        setRecentTracks(Array.isArray(data.recent) ? data.recent : []);
+      }
+      setAuthReady(true);
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      const user = data.session?.user || null;
+      setAuthUser(user);
+      loadAccountState(user);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user || null;
+      setAuthUser(user);
+      if (!user) { setAuthReady(true); }
+      else { setAuthReady(false); loadAccountState(user); }
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    if (!authUser || !authReady) return;
+    const timer = window.setTimeout(async () => {
+      const { error } = await supabase.from('user_music_state').upsert({
+        user_id: authUser.id, favorites, playlists, recent: recentTracks, updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+      if (error) console.error('Account library sync failed:', error);
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [authUser, authReady, favorites, playlists, recentTracks]);
 
   useEffect(() => {
     if (tab !== 'Search' || query.trim().length < 2) {
@@ -118,6 +167,7 @@ export default function App() {
   const visibleTracks = useMemo(() => {
     let list = tracks;
     if (tab === 'Liked Songs') list = tracks.filter(t => favorites.includes(t.id));
+    else if (tab === 'Recently Played') list = recentTracks;
     else if (activePlaylist !== 'all') {
       if (activePlaylist === 'liked') list = tracks.filter(t => favorites.includes(t.id));
       else list = tracks.filter(t => (t.playlists || []).includes(activePlaylist));
@@ -127,12 +177,13 @@ export default function App() {
       list = list.filter(t => (t.title+' '+t.artist+' '+t.album+' '+(t.genre||'')).toLowerCase().includes(q));
     }
     return list;
-  }, [tracks, favorites, activePlaylist, query, tab]);
+  }, [tracks, favorites, recentTracks, activePlaylist, query, tab]);
 
   const playTrack = (track) => {
     if (!track) return;
     if (current?.id === track.id) { setPlaying(true); return; }
     setCurrent(track); setPlaying(true); setProgress(0);
+    setRecentTracks(old => [track, ...old.filter(item => item.id !== track.id)].slice(0, 12));
   };
   useEffect(() => {
     const audio = audioRef.current;
@@ -252,6 +303,29 @@ export default function App() {
     }
     event.target.value = '';
   }
+  async function submitAuth(event) {
+    event.preventDefault();
+    if (!authEmail.trim() || authPassword.length < 6) { notify('Enter a valid email and a password with at least 6 characters.'); return; }
+    setAuthBusy(true);
+    try {
+      if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword });
+        if (error) throw error;
+        if (data.session) { setAuthOpen(false); notify('Welcome to VYBE MUSIC!'); }
+        else notify('Check your email to confirm your account, then sign in.');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
+        if (error) throw error;
+        setAuthOpen(false); setAuthPassword(''); notify('Signed in successfully.');
+      }
+    } catch (error) { notify(error.message || 'Authentication failed.'); }
+    finally { setAuthBusy(false); }
+  }
+  async function signOut() {
+    const { error } = await supabase.auth.signOut();
+    if (error) notify(error.message); else { setFavorites([]); setPlaylists(initialPlaylists); setRecentTracks([]); notify('Signed out.'); }
+  }
+
   function createPlaylist(event) {
     event.preventDefault();
     if (!playlistName.trim()) return;
@@ -277,6 +351,7 @@ export default function App() {
         <div className="side-divider"/>
         <div className="side-heading"><span>YOUR COLLECTION</span><button className="icon-button tiny" onClick={()=>setShowCreate(true)} title="Create playlist"><Plus size={17}/></button></div>
         <button className="collection-link" onClick={()=>{setTab('Liked Songs');setActivePlaylist('liked')}}><span className="liked-icon"><Heart size={15} fill="currentColor"/></span><span>Liked Songs</span></button>
+        <button className="collection-link" onClick={()=>{setTab('Recently Played');setActivePlaylist('all')}}><span className="liked-icon recent-icon"><Clock3 size={15}/></span><span>Recently Played</span></button>
         <div className="playlist-nav">{playlists.map(p=><button key={p.id} className={activePlaylist===p.id?'playlist-link selected':'playlist-link'} onClick={()=>{setActivePlaylist(p.id);setTab('Your Library')}}>{p.name}</button>)}</div>
         <div className="sidebar-bottom"><div className="mini-note"><Headphones size={17}/><span>Made for the moments<br/>that matter.</span></div><span className="side-version">VYBE MUSIC · 2026</span></div>
       </aside>
@@ -284,7 +359,7 @@ export default function App() {
       <main className="main-area">
         <header className="topbar">
           <div className="search-wrap"><Search size={18}/><input value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value)setTab('Search')}} placeholder="Search songs, artists, albums..." aria-label="Search music"/>{query && <button className="clear-search" onClick={()=>setQuery('')}><X size={15}/></button>}<kbd>⌘ K</kbd></div>
-          <div className="top-actions"><span className="premium-tag"><span/>YOUR PERSONAL SOUNDTRACK</span><button className="avatar" title="Your profile">V</button></div>
+          <div className="top-actions"><span className="premium-tag"><span/>YOUR PERSONAL SOUNDTRACK</span>{authUser ? <button className="avatar" title={authUser.email || 'Account'} onClick={signOut}><LogOut size={15}/></button> : <button className="account-button" onClick={()=>{setAuthMode('signin');setAuthOpen(true)}}><UserRound size={15}/> Sign in</button>}</div>
         </header>
 
         <div className="content-scroll">
@@ -339,6 +414,7 @@ export default function App() {
       </footer>
       <audio ref={audioRef} preload="metadata"/>
       <input ref={uploadRef} type="file" accept="audio/*" multiple hidden onChange={uploadFiles}/>
+      {authOpen && <div className="modal-backdrop" onClick={()=>setAuthOpen(false)}><form className="create-modal auth-modal" onSubmit={submitAuth} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setAuthOpen(false)}><X size={18}/></button><div className="eyebrow">YOUR MUSIC. YOUR WORLD.</div><h2>{authMode==='signup'?'Create your account':'Welcome back'}</h2><p>Save your favourites and playlists across all your devices.</p><input type="email" autoComplete="email" required value={authEmail} onChange={e=>setAuthEmail(e.target.value)} placeholder="Email address"/><input type="password" autoComplete={authMode==='signup'?'new-password':'current-password'} required minLength={6} value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="Password" style={{marginTop:10}}/><button className="primary-button modal-submit" type="submit" disabled={authBusy}>{authBusy?'Please wait…':authMode==='signup'?'Create account':'Sign in'}</button><button type="button" className="auth-switch" onClick={()=>setAuthMode(authMode==='signup'?'signin':'signup')}>{authMode==='signup'?'Already have an account? Sign in':'New to VYBE? Create an account'}</button></form></div>}
       {showCreate && <div className="modal-backdrop" onClick={()=>setShowCreate(false)}><form className="create-modal" onSubmit={createPlaylist} onClick={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setShowCreate(false)}><X size={18}/></button><div className="eyebrow">MAKE IT YOURS</div><h2>Create a playlist</h2><p>Give your collection a name.</p><input autoFocus value={playlistName} onChange={e=>setPlaylistName(e.target.value)} placeholder="e.g. Sunday mornings" maxLength={32}/><button className="primary-button modal-submit" type="submit">Create playlist <Plus size={16}/></button></form></div>}
       {toast && <div className="toast">{toast}</div>}
     </div>
