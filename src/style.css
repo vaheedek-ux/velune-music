@@ -497,3 +497,53 @@ body{margin:0;background:#080908;color:var(--vybe-paper);font-family:'DM Sans',s
 .player-bar{bottom:0;height:76px;grid-template-columns:minmax(120px,1fr) minmax(130px,1fr);padding:0 10px}
 .player-extra{display:none}
 }
+
+/* Complete creative portfolio direction */
+.portfolio-topbar{grid-template-columns:auto minmax(0,1fr) minmax(130px,220px);gap:clamp(14px,2.5vw,38px);padding-inline:3.5%}
+.portfolio-nav{justify-content:center;gap:clamp(12px,2vw,30px)}
+.portfolio-nav button{font-size:8px;letter-spacing:1.6px}
+.hero-banner{border-bottom:1px solid var(--vybe-line);overflow:hidden;position:relative}
+.hero-copy h1{font-size:clamp(78px,11vw,158px);text-transform:uppercase;letter-spacing:-.09em}
+.hero-copy h1 em{font-style:normal;color:var(--vybe-acid);font-size:.55em;letter-spacing:-.07em}
+.hero-copy h1 sup{font-size:.15em;vertical-align:top;letter-spacing:0;color:var(--vybe-acid)}
+.hero-banner:after{content:"INDEPENDENT / SOUND / CULTURE";position:absolute;right:7%;bottom:30px;color:#85867d;font:9px 'DM Mono',monospace;letter-spacing:2px}
+.home-about-band{display:grid;grid-template-columns:.8fr 1.5fr .8fr .6fr;gap:24px;align-items:center;padding:38px 0;margin:0 0 80px;border-top:1px solid var(--vybe-line);border-bottom:1px solid var(--vybe-line)}
+.home-about-band>span,.home-about-band button{font:9px 'DM Mono',monospace;letter-spacing:1.5px;color:var(--vybe-acid)}
+.home-about-band p{max-width:320px;font:500 clamp(17px,2vw,25px)/1.2 'Space Grotesk',sans-serif}
+.home-about-band button{background:none;border:0;text-align:left;cursor:pointer}
+.home-about-band strong{font:700 clamp(22px,3vw,38px)/.85 'Space Grotesk',sans-serif;letter-spacing:-2px}
+.home-about-band strong em{font-style:normal;color:var(--vybe-acid)}
+.portfolio-page{min-height:calc(100vh - 190px);padding:clamp(45px,7vw,95px) 2.5% 90px}
+.portfolio-page-kicker{font:9px 'DM Mono',monospace;letter-spacing:2px;color:var(--vybe-acid);margin-bottom:32px}
+.portfolio-page h1{font:700 clamp(68px,11vw,150px)/.82 'Space Grotesk',sans-serif;letter-spacing:-.09em;text-transform:uppercase;margin:0 0 35px}
+.portfolio-page h1 em{font-style:normal;color:var(--vybe-acid)}
+.portfolio-intro{max-width:410px;color:#aaa99f;font:13px/1.7 'DM Mono',monospace;margin:0 0 54px}
+.portfolio-project-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.portfolio-project{min-height:clamp(250px,34vw,460px);padding:22px;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;isolation:isolate;transition:transform .4s}
+.portfolio-project:hover{transform:translateY(-5px)}
+.portfolio-project:before{content:"";position:absolute;inset:0;z-index:-1;transition:transform .8s}
+.portfolio-project:hover:before{transform:scale(1.06)}
+.portfolio-project span,.portfolio-project small{font:9px 'DM Mono',monospace;letter-spacing:1.5px}
+.portfolio-project b{font:700 clamp(32px,5vw,72px)/.85 'Space Grotesk',sans-serif;letter-spacing:-.07em}
+.project-poster:before{background:radial-gradient(circle at 72% 38%,#c8ff00 0 12%,transparent 13%),linear-gradient(120deg,#111 25%,#252820 55%,#080908)}
+.project-wave:before{background:repeating-radial-gradient(ellipse at 60% 45%,#cfff00 0 2px,#17200b 9px,#050605 20px)}
+.project-night:before{background:linear-gradient(0deg,#050605,#08090888),linear-gradient(90deg,#111,#35412a,#080908)}
+.project-type:before{background:linear-gradient(135deg,#cfff00,#9ac000 45%,#111 45%)}
+.project-type b{color:#080908}
+.portfolio-gallery-grid{display:grid;grid-template-columns:1.1fr .9fr 1fr;grid-auto-rows:clamp(170px,22vw,290px);gap:14px}
+.gallery-art{padding:18px;display:flex;align-items:flex-end;font:700 clamp(18px,3vw,36px)/.9 'Space Grotesk',sans-serif;letter-spacing:-1px;overflow:hidden}
+.gallery-one{background:radial-gradient(circle at 50% 40%,#d5ff00 0 18%,#314000 19%,#090a08 65%)}
+.gallery-two{background:repeating-linear-gradient(135deg,#10130c 0 8px,#9fce00 9px 11px,#080908 15px 24px)}
+.gallery-three{background:linear-gradient(130deg,#050605,#1c2414 55%,#b7e900)}
+.gallery-four{background:linear-gradient(35deg,#d5ff00,#4d5b10 45%,#090a08 46%);color:#080908}
+.gallery-five{grid-column:2/4;background:radial-gradient(ellipse at center,#52640b,#080908 70%)}
+.about-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:8%;padding-top:40px;border-top:1px solid var(--vybe-line)}
+.about-statement{font:600 clamp(30px,5vw,66px)/.98 'Space Grotesk',sans-serif;letter-spacing:-.06em;max-width:600px}
+.about-copy{max-width:430px;color:#a5a69b;font:12px/1.9 'DM Mono',monospace}
+.about-copy p{margin:0 0 22px}
+.about-copy span{display:block;margin-top:45px;color:var(--vybe-acid);font-size:9px;letter-spacing:1.5px}
+.contact-page{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.contact-email{font:500 clamp(16px,3vw,30px) 'DM Mono',monospace;color:var(--vybe-acid);text-decoration:none;border-bottom:1px solid var(--vybe-acid);padding-bottom:12px}
+.contact-bottom{margin-top:100px;padding-top:20px;border-top:1px solid var(--vybe-line);width:100%;font:9px/1.8 'DM Mono',monospace;letter-spacing:1.5px;color:#85867d}
+@media(max-width:900px){.portfolio-topbar{grid-template-columns:auto 1fr auto}.portfolio-nav{gap:12px}.portfolio-nav button{font-size:7px;letter-spacing:1px}.portfolio-topbar .search-wrap{width:40px;overflow:hidden}.portfolio-topbar .search-wrap input{width:0;opacity:0}.portfolio-topbar .search-wrap:focus-within{position:absolute;right:15px;width:250px;background:#10120d}.portfolio-topbar .search-wrap:focus-within input{width:100%;opacity:1}}
+@media(max-width:620px){.portfolio-topbar{height:64px;padding:0 12px;gap:10px}.portfolio-nav{gap:9px}.portfolio-nav button{font-size:6px;letter-spacing:.5px}.top-brand{font-size:21px}.hero-banner{min-height:510px;padding:34px 20px}.hero-copy h1{font-size:clamp(64px,15vw,92px)}.hero-copy h1 em{font-size:.56em}.hero-banner:after{font-size:7px;right:18px}.home-about-band{grid-template-columns:1fr 1fr;gap:18px;padding:25px 0;margin-bottom:55px}.home-about-band strong{justify-self:end}.portfolio-page{padding:45px 4% 70px;min-height:65vh}.portfolio-page h1{font-size:clamp(58px,14vw,88px)}.portfolio-project-grid{gap:10px}.portfolio-project{min-height:220px;padding:13px}.portfolio-project span,.portfolio-project small{font-size:7px}.portfolio-project b{font-size:clamp(26px,7vw,42px)}.portfolio-gallery-grid{grid-template-columns:1fr 1fr;grid-auto-rows:180px;gap:9px}.gallery-five{grid-column:1/3}.about-layout{grid-template-columns:1fr;gap:28px}.contact-bottom{margin-top:70px}}
