@@ -285,9 +285,12 @@ export default function App() {
         <header className="topbar portfolio-topbar">
           <a className="top-brand" href="#" onClick={e=>{e.preventDefault();setTab('Home');setActivePlaylist('all');setQuery('')}}>VYBE<span>®</span></a>
           <nav className="portfolio-nav">
-            <button className={tab==='Home'?'portfolio-nav-active':''} onClick={()=>{setTab('Home');setActivePlaylist('all');setQuery('')}}>INDEX</button>
-            <button className={tab==='Search'?'portfolio-nav-active':''} onClick={()=>setTab('Search')}>EXPLORE</button>
-            <button className={tab==='Your Library'?'portfolio-nav-active':''} onClick={()=>{setTab('Your Library');setActivePlaylist('all')}}>ARCHIVE</button>
+            <button className={tab==='Home'?'portfolio-nav-active':''} onClick={()=>{setTab('Home');setActivePlaylist('all');setQuery('')}}>HOME</button>
+            <button className={tab==='Works'?'portfolio-nav-active':''} onClick={()=>setTab('Works')}>WORKS</button>
+            <button className={tab==='Gallery'?'portfolio-nav-active':''} onClick={()=>setTab('Gallery')}>GALLERY</button>
+            <button className={tab==='Your Library'?'portfolio-nav-active':''} onClick={()=>{setTab('Your Library');setActivePlaylist('all')}}>MUSIC</button>
+            <button className={tab==='About'?'portfolio-nav-active':''} onClick={()=>setTab('About')}>ABOUT</button>
+            <button className={tab==='Contact'?'portfolio-nav-active':''} onClick={()=>setTab('Contact')}>CONTACT</button>
           </nav>
           <div className="search-wrap"><Search size={16}/><input value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value)setTab('Search')}} placeholder="Search the archive..." aria-label="Search music"/>{query && <button className="clear-search" onClick={()=>setQuery('')}><X size={15}/></button>}</div>
         </header>
@@ -309,7 +312,28 @@ export default function App() {
               </button>)}
             </div>
           </section>}
-          <section className="section-block">
+          {tab==='Works' && <section className="portfolio-page">
+            <div className="portfolio-page-kicker">01 — SELECTED PROJECTS / 2026</div><h1>Ideas made<br/><em>visible.</em></h1>
+            <p className="portfolio-intro">A collection of sounds, visuals and experiments from the VYBE universe.</p>
+            <div className="portfolio-project-grid">
+              <article className="portfolio-project project-poster"><span>01 / ART DIRECTION</span><b>LOUDER<br/>THAN WORDS.</b><small>Campaign identity · 2026</small></article>
+              <article className="portfolio-project project-wave"><span>02 / VISUAL EXPERIMENT</span><b>FORM<br/>IN MOTION.</b><small>Digital artwork · 2026</small></article>
+              <article className="portfolio-project project-night"><span>03 / CULTURE</span><b>AFTER<br/>HOURS.</b><small>Creative direction · 2026</small></article>
+              <article className="portfolio-project project-type"><span>04 / TYPOGRAPHY</span><b>FEEL<br/>EVERYTHING.</b><small>Type study · 2026</small></article>
+            </div>
+          </section>}
+          {tab==='Gallery' && <section className="portfolio-page">
+            <div className="portfolio-page-kicker">02 — VISUAL ARCHIVE</div><h1>Visual<br/><em>explorations.</em></h1>
+            <div className="portfolio-gallery-grid"><div className="gallery-art gallery-one">VYBE® / 001</div><div className="gallery-art gallery-two">SOUND IS A FEELING</div><div className="gallery-art gallery-three">AFTER THE NOISE</div><div className="gallery-art gallery-four">FORM / FREQUENCY</div><div className="gallery-art gallery-five">NOTHING STATIC</div></div>
+          </section>}
+          {tab==='About' && <section className="portfolio-page about-page">
+            <div className="portfolio-page-kicker">03 — THE IDEA BEHIND VYBE</div><h1>More than<br/><em>music.</em></h1>
+            <div className="about-layout"><div className="about-statement">A creative space where sound, visuals and ideas collide.</div><div className="about-copy"><p>VYBE is an independent creative universe built around the feeling of sound. It brings music culture, visual experiments and digital expression into one place.</p><p>Part archive. Part studio. Part endless discovery. Always moving forward.</p><span>INDEPENDENTLY CREATED · KERALA, INDIA</span></div></div>
+          </section>}
+          {tab==='Contact' && <section className="portfolio-page contact-page">
+            <div className="portfolio-page-kicker">04 — START A CONVERSATION</div><h1>Let's make<br/><em>something.</em></h1><p className="portfolio-intro">For collaborations, ideas, or just to say hello.</p><a className="contact-email" href="mailto:hello@vybemusic.com">HELLO@VYBEMUSIC.COM ↗</a><div className="contact-bottom">VYBE® — INDEPENDENT CREATIVE UNIVERSE<br/>KERALA, INDIA · AVAILABLE WORLDWIDE</div>
+          </section>}
+          {['Home','Search','Your Library','Liked Songs'].includes(tab) && <section className="section-block">
             <div className="section-head"><div><div className="eyebrow">{tab==='Search'?'EXPLORE YOUR SOUND':tab==='Liked Songs'?'YOUR FAVOURITES':'THE SOUND ARCHIVE'}</div><h2>{activeTitle}</h2></div>{tab==='Home' && <button className="text-link" onClick={()=>setTab('Your Library')}>Explore archive <span>↗</span></button>}</div>
             {tab==='Home' && activePlaylist==='all' && !query && <div className="mood-row"><button className="mood-chip selected" onClick={()=>setQuery('')}>For you</button><button className="mood-chip" onClick={()=>setQuery('Electronic')}>Electronic</button><button className="mood-chip" onClick={()=>setQuery('Chill')}>Chill</button><button className="mood-chip" onClick={()=>setQuery('Pop')}>Pop</button><button className="mood-chip" onClick={()=>setQuery('Indie')}>Indie</button></div>}
             {tab==='Home' && activePlaylist==='all' && !query && <div className="playlist-grid">{playlists.slice(0,4).map((p,i)=><button className="feature-card" key={p.id} onClick={()=>{setActivePlaylist(p.id);setTab('Your Library')}}><span className="feature-art" style={{background:p.color}}><span>{p.icon}</span><i>{String(i+1).padStart(2,'0')}</i></span><span className="feature-info"><b>{p.name}</b><small>{p.subtitle}</small></span><span className="feature-play"><Play size={16} fill="currentColor"/></span></button>)}</div>}
@@ -339,9 +363,10 @@ export default function App() {
                 <div className="track-actions"><button className={favorites.includes(track.id)?'icon-button liked':'icon-button'} onClick={()=>toggleFavorite(track.id)} title="Like song"><Heart size={16} fill={favorites.includes(track.id)?'currentColor':'none'}/></button><div className="more-wrap"><button className="icon-button" title="More options" onClick={()=>{const target=prompt('Add to playlist:\n'+playlists.map((p,i)=>(i+1)+'. '+p.name).join('\n')+'\nEnter playlist number');const n=Number(target)-1;if(target && playlists[n])addToPlaylist(track,playlists[n].id)}}><MoreHorizontal size={18}/></button></div></div>
               </div>) : <div className="empty-state"><div className="empty-icon"><Disc3 size={30}/></div><h3>No tracks here yet</h3><p>Upload your own music to start building your sound.</p><button className="outline-button" onClick={()=>uploadRef.current?.click()}><Upload size={15}/> Upload music</button></div>}
             </div>
-          </section>
+          </section>}
 
-          <section className="upload-strip"><div className="upload-icon"><Upload size={20}/></div><div><b>Add something to the archive</b><p>Contribute a sound. Add your own audio to the shared archive.</p></div><button className="outline-button" onClick={()=>uploadRef.current?.click()}>Contribute <Plus size={15}/></button></section>
+          {['Home','Search','Your Library','Liked Songs'].includes(tab) && <section className="upload-strip"><div className="upload-icon"><Upload size={20}/></div><div><b>Add something to the archive</b><p>Contribute a sound. Add your own audio to the shared archive.</p></div><button className="outline-button" onClick={()=>uploadRef.current?.click()}>Contribute <Plus size={15}/></button></section>
+          </section>}
           <footer className="footer"><span>© 2026 VYBE MUSIC</span><span>A SPACE FOR SOUND & CULTURE <span className="footer-heart">♥</span></span></footer>
         </div>
       </main>
