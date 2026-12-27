@@ -282,9 +282,14 @@ export default function App() {
       </aside>
 
       <main className="main-area">
-        <header className="topbar">
-          <div className="search-wrap"><Search size={18}/><input value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value)setTab('Search')}} placeholder="Search the universe..." aria-label="Search music"/>{query && <button className="clear-search" onClick={()=>setQuery('')}><X size={15}/></button>}<kbd>⌘ K</kbd></div>
-          <div className="top-actions"><span className="premium-tag"><span/>INDEPENDENT SOUND CULTURE</span><button className="avatar" title="Your profile">V</button></div>
+        <header className="topbar portfolio-topbar">
+          <a className="top-brand" href="#" onClick={e=>{e.preventDefault();setTab('Home');setActivePlaylist('all');setQuery('')}}>VYBE<span>®</span></a>
+          <nav className="portfolio-nav">
+            <button className={tab==='Home'?'portfolio-nav-active':''} onClick={()=>{setTab('Home');setActivePlaylist('all');setQuery('')}}>INDEX</button>
+            <button className={tab==='Search'?'portfolio-nav-active':''} onClick={()=>setTab('Search')}>EXPLORE</button>
+            <button className={tab==='Your Library'?'portfolio-nav-active':''} onClick={()=>{setTab('Your Library');setActivePlaylist('all')}}>ARCHIVE</button>
+          </nav>
+          <div className="search-wrap"><Search size={16}/><input value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value)setTab('Search')}} placeholder="Search the archive..." aria-label="Search music"/>{query && <button className="clear-search" onClick={()=>setQuery('')}><X size={15}/></button>}</div>
         </header>
 
         <div className="content-scroll">
@@ -295,6 +300,15 @@ export default function App() {
             <div className="hero-index">01 <span>/</span> 04</div>
           </section>}
 
+          {tab==='Home' && activePlaylist==='all' && !query && <section className="selected-work-section">
+            <div className="selected-work-heading"><span>01 / SELECTED FREQUENCIES</span><span>A CURATED LISTENING EXPERIENCE</span></div>
+            <div className="selected-work-grid">
+              {tracks.slice(0,3).map((track,index)=><button className={'selected-work-card selected-work-card-'+(index+1)} key={track.id} onClick={()=>playTrack(track)}>
+                <span className="selected-work-art" style={{background:track.cover}}><span className="selected-work-art-mark">{['V.01','V.02','V.03'][index]}</span><span className="selected-work-play"><Play size={20} fill="currentColor"/></span></span>
+                <span className="selected-work-meta"><span><b>{track.title}</b><small>{track.artist}</small></span><i>0{index+1} ↗</i></span>
+              </button>)}
+            </div>
+          </section>}
           <section className="section-block">
             <div className="section-head"><div><div className="eyebrow">{tab==='Search'?'EXPLORE YOUR SOUND':tab==='Liked Songs'?'YOUR FAVOURITES':'THE SOUND ARCHIVE'}</div><h2>{activeTitle}</h2></div>{tab==='Home' && <button className="text-link" onClick={()=>setTab('Your Library')}>Explore archive <span>↗</span></button>}</div>
             {tab==='Home' && activePlaylist==='all' && !query && <div className="mood-row"><button className="mood-chip selected" onClick={()=>setQuery('')}>For you</button><button className="mood-chip" onClick={()=>setQuery('Electronic')}>Electronic</button><button className="mood-chip" onClick={()=>setQuery('Chill')}>Chill</button><button className="mood-chip" onClick={()=>setQuery('Pop')}>Pop</button><button className="mood-chip" onClick={()=>setQuery('Indie')}>Indie</button></div>}
