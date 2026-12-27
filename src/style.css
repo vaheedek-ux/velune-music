@@ -134,3 +134,138 @@ body{background:radial-gradient(ellipse at 65% -15%,#24133c 0,transparent 38%),#
 }
 @media(max-width:380px){.hero-copy h1{font-size:43px}.feature-card{gap:7px}.feature-art{width:42px;height:42px}}
 
+
+
+/* VYBE MUSIC — refreshed editorial listening experience */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{font-family:'DM Sans',sans-serif;color:#f8f6fb;background:#08070d}
+body{background:radial-gradient(ellipse at 75% 0%,#31184c 0,transparent 34%),radial-gradient(ellipse at 10% 55%,#171027 0,transparent 35%),#08070d;color:#f8f6fb}
+.app-shell{padding-left:248px}
+.sidebar{width:248px;padding:30px 20px 22px;background:rgba(10,8,16,.88);border-right:1px solid #ffffff10;backdrop-filter:blur(24px)}
+.brand{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;letter-spacing:1.2px;margin-bottom:48px}
+.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#f0c5ff,#9b5be5);color:#1b1024;box-shadow:0 8px 30px #b76af755}
+.side-label,.side-heading{font-size:9px;letter-spacing:2.2px;color:#82758f}
+.nav-list{gap:6px}
+.nav-item{border-radius:11px;padding:13px 14px;font-size:12px;color:#a69bad;transition:.2s}
+.nav-item.active{background:linear-gradient(100deg,#a65be52c,#a65be508);color:#f1ddff;box-shadow:inset 3px 0 #d39bff}
+.nav-item.active svg{color:#d39bff}
+.side-divider{background:#ffffff12}
+.collection-link,.playlist-link{font-size:11px;color:#a69bad}
+.liked-icon{background:linear-gradient(145deg,#f1b8e8,#8653d8);color:#26132d}
+.mini-note{border:1px solid #ffffff12;border-radius:14px;background:linear-gradient(140deg,#281738,#15101d);color:#d4a5ff}
+.main-area{background:transparent}
+.topbar{height:82px;padding:0 4%;background:#08070d9c;border-bottom:1px solid #ffffff0c;backdrop-filter:blur(18px)}
+.search-wrap{height:44px;width:min(520px,58%);border:1px solid #ffffff16;border-radius:30px;background:#ffffff08;padding:0 17px;color:#b7a8c2}
+.search-wrap:focus-within{border-color:#c58aff;box-shadow:0 0 0 3px #c58aff18}
+.search-wrap input{font-size:12px}
+.search-wrap kbd{border:1px solid #ffffff18;background:#ffffff08;color:#91839c;border-radius:5px}
+.premium-tag{font-size:8px;letter-spacing:1.7px;color:#a99bb4}
+.premium-tag span{background:#d6a0ff;box-shadow:0 0 13px #d6a0ff}
+.avatar{width:35px;height:35px;background:linear-gradient(145deg,#f0c5ff,#9854d9);color:#21102d;border:0}
+.content-scroll{max-width:1680px;padding:32px 4% 34px}
+.hero-banner{min-height:370px;margin-bottom:45px;padding:50px 54px;border:1px solid #ffffff17;border-radius:25px;overflow:hidden;background:linear-gradient(112deg,#261335 0%,#171020 48%,#100c17 100%);box-shadow:0 25px 90px #0005;isolation:isolate}
+.hero-banner:before{content:"";position:absolute;z-index:-1;width:430px;height:430px;right:8%;top:50%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,#b46ce655 0,transparent 67%);filter:blur(10px)}
+.hero-banner:after{content:"";position:absolute;z-index:-1;inset:0;opacity:.12;background-image:linear-gradient(135deg,#fff 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,transparent,#000)}
+.hero-copy{max-width:540px}
+.hero-copy .eyebrow{color:#d8aaff;font-size:9px;letter-spacing:2.6px}
+.eyebrow-line{background:#d8aaff}
+.hero-copy h1{font:700 clamp(52px,5.4vw,78px)/.93 'Space Grotesk',sans-serif;letter-spacing:-4.5px;margin:22px 0 17px}
+.hero-copy h1 em{font-style:normal;background:linear-gradient(95deg,#f3d9ff,#bd7cf0 65%,#8f5bd2);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-copy p{max-width:390px;color:#b9a9c6;font-size:13px;line-height:1.8}
+.primary-button{border:0;border-radius:30px;padding:13px 21px;background:linear-gradient(100deg,#f0caff,#b879ed);color:#21102d;box-shadow:0 8px 30px #ad6ae755;font-weight:800}
+.primary-button:hover{transform:translateY(-2px);background:#f5dcff}
+.hero-art{right:10%;width:320px;height:320px}
+.hero-disc{width:280px;height:280px;background:repeating-radial-gradient(circle,#18121f 0 2px,#332340 3px 5px,#17101e 6px 8px);box-shadow:0 28px 90px #000b,0 0 80px #c17aff33}
+.disc-inner{width:100px;height:100px;border:10px solid #4a2b62;background:linear-gradient(145deg,#f2ceff,#9b59db);color:#281334}
+.floating-label{background:#f5eaff;color:#261432;border-radius:12px;padding:13px 16px;box-shadow:0 15px 45px #0009}
+.hero-index{color:#d5a2ff}
+.section-block{margin-bottom:44px}
+.section-head{margin-bottom:22px}
+.section-head h2{font:600 clamp(24px,2.2vw,32px)/1.15 'Space Grotesk',sans-serif;letter-spacing:-1.1px;margin-top:8px}
+.eyebrow{font-size:9px;letter-spacing:2px}
+.text-link{font-size:11px;color:#d3a0ff}
+.mood-row{gap:9px;margin-bottom:23px}
+.mood-chip{border:1px solid #ffffff17;border-radius:30px;background:#ffffff08;color:#b9a9c5;padding:9px 17px;font-size:10px}
+.mood-chip.selected,.mood-chip:hover{background:#d3a0ff;color:#21112c;border-color:#d3a0ff}
+.playlist-grid{gap:14px;margin-bottom:36px}
+.feature-card{min-height:88px;padding:12px;border:1px solid #ffffff13;border-radius:16px;background:linear-gradient(145deg,#1d1428,#110d18);box-shadow:0 8px 25px #0002;gap:13px}
+.feature-card:hover{transform:translateY(-4px);border-color:#c58aff77;background:linear-gradient(145deg,#2b193b,#171020);box-shadow:0 16px 35px #0005}
+.feature-art{width:60px;height:60px;border-radius:12px;box-shadow:0 8px 20px #0005}
+.feature-info b{font-size:12px}
+.feature-info small{font-size:10px;color:#a99ab5}
+.feature-play{color:#e0b7ff}
+.track-heading,.track-row{grid-template-columns:minmax(230px,1.5fr) minmax(100px,1fr) 58px 76px;column-gap:16px}
+.track-heading{padding:0 16px 13px;border-bottom:1px solid #ffffff15;color:#82758e;font-size:9px;letter-spacing:1.6px}
+.track-row{min-height:72px;padding:8px 16px;border-bottom:1px solid #ffffff0b;border-radius:12px}
+.track-row:hover{background:#ffffff09}
+.track-cover{width:46px;height:46px;border-radius:11px;box-shadow:0 7px 20px #0005,inset 0 0 0 1px #ffffff22}
+.track-meta b{font-size:12px}
+.track-meta small,.track-album,.track-duration{color:#a99ab5;font-size:10px}
+.current-track{background:#b46ce610}
+.current-track .track-meta b,.current-track .track-number{color:#dfb5ff}
+.icon-button{color:#a99ab5;border-radius:9px}
+.icon-button:hover{background:#ffffff12;color:#f5eaff}
+.liked{color:#e3a5ef!important}
+.empty-state{border-color:#ffffff12}
+.empty-icon{background:#3b2453;color:#e0b5ff}
+.outline-button{background:#ffffff08;border:1px solid #ffffff22;color:#f1e7f8;border-radius:30px;padding:10px 16px}
+.outline-button:hover{border-color:#d2a0ff;color:#e1baff;background:#b46ce514}
+.upload-strip{border:1px solid #ffffff15;background:linear-gradient(105deg,#21152e,#120e19);border-radius:18px;padding:20px 22px;margin:40px 0 27px}
+.upload-icon{width:46px;height:46px;border-radius:13px;background:#43285d;color:#e0b5ff}
+.upload-strip b{font-size:12px}
+.upload-strip p{font-size:10px;color:#aa9bb6}
+.footer{color:#786d84}
+.footer-heart{color:#dca2f4}
+.player-bar{height:96px;background:rgba(14,10,20,.94);border-top:1px solid #ffffff16;box-shadow:0 -18px 50px #0007;backdrop-filter:blur(25px);padding:0 30px;grid-template-columns:minmax(220px,1fr) minmax(300px,1.2fr) minmax(180px,1fr)}
+.player-cover{width:52px;height:52px;border-radius:12px;box-shadow:0 8px 22px #0006}
+.player-cover.idle{background:#2b1c3c;color:#d9aaff}
+.player-track b{font-size:12px}
+.player-track small{color:#a99ab5}
+.player-controls{gap:22px}
+.control-button{color:#a99ab5}
+.control-button:hover,.control-button.toggled{color:#e0b5ff}
+.play-button{width:38px;height:38px;background:#f5eaff;color:#24132f;box-shadow:0 5px 20px #0005}
+.play-button:hover{background:#d9aaff;transform:scale(1.06)}
+.progress-row{color:#9889a4}
+.progress-slider,.volume-slider{background:#44334f}
+.progress-slider::-webkit-slider-thumb,.volume-slider::-webkit-slider-thumb{background:#e0b5ff;box-shadow:0 0 10px #d49bff88}
+.player-extra{color:#a99ab5}
+.modal-backdrop{background:#08050ddd;backdrop-filter:blur(12px)}
+.create-modal{background:#1b1325;border:1px solid #ffffff20;border-radius:22px}
+.create-modal h2{font:600 27px 'Space Grotesk',sans-serif}
+.create-modal p{color:#b1a2bd}
+.create-modal input{background:#100b17;border:1px solid #ffffff20;border-radius:11px}
+.create-modal input:focus{border-color:#d1a0ff}
+.toast{background:#2a1a3b;border:1px solid #9865c4;color:#f4e7ff;border-radius:12px}
+.youtube-search-section{background:#171020;border:1px solid #ffffff15;border-radius:18px}
+.youtube-section-title,.youtube-playing-label{color:#e0b5ff}
+.youtube-result{background:#1c1427;border:1px solid #ffffff13;border-radius:13px}
+.youtube-result:hover{border-color:#c58aff;background:#281a37}
+.youtube-result-play{color:#e0b5ff}
+@media(max-width:1050px){.app-shell{padding-left:225px}.sidebar{width:225px}.hero-art{right:2%;transform:translateY(-50%) scale(.82)}}
+@media(max-width:720px){
+.app-shell{padding:0 0 145px}
+.sidebar{height:66px;background:rgba(15,10,22,.98);border-top:1px solid #ffffff18;box-shadow:0 -10px 35px #0007}
+.nav-item.active{box-shadow:inset 0 2px #d3a0ff}
+.topbar{height:68px;padding:0 14px}
+.content-scroll{padding:18px 14px}
+.hero-banner{min-height:305px;padding:28px 22px;border-radius:20px;margin-bottom:34px}
+.hero-copy{max-width:83%}
+.hero-copy h1{font-size:48px;letter-spacing:-2.8px}
+.hero-copy p{font-size:11px;max-width:265px}
+.hero-art{right:-100px;opacity:.32;transform:translateY(-50%) scale(.7)}
+.section-head h2{font-size:24px}
+.playlist-grid{gap:9px}
+.feature-card{min-height:70px;padding:8px;border-radius:13px}
+.feature-art{width:45px;height:45px}
+.track-heading,.track-row{grid-template-columns:minmax(0,1fr) 52px 58px;gap:7px;padding-left:7px;padding-right:7px}
+.track-row{min-height:66px}
+.track-cover{width:40px;height:40px}
+.upload-strip{border-radius:14px;padding:13px}
+.player-bar{height:79px;bottom:66px;background:rgba(20,13,29,.98);padding:0 11px}
+.player-cover{width:41px;height:41px}
+.youtube-search-section{padding:12px}
+.youtube-results{grid-template-columns:1fr}
+.youtube-result img{width:88px;height:52px}
+}
+@media(max-width:380px){.hero-copy h1{font-size:42px}.feature-card{gap:7px}.feature-art{width:42px;height:42px}}
