@@ -128,7 +128,7 @@ export default function App() {
       const user = session?.user || null;
       setAuthUser(user);
       if (!user) { setAuthReady(true); }
-      else { setAuthReady(false); loadAccountState(user); }
+      else { setAuthReady(false); window.setTimeout(() => loadAccountState(user), 0); }
     });
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
@@ -336,7 +336,7 @@ export default function App() {
     setTracks(old => old.map(t => t.id === track.id ? {...t, playlists:[...new Set([...(t.playlists||[]),playlistId])]} : t));
     notify('Added to playlist');
   }
-  const activeTitle = tab === 'Liked Songs' ? 'Liked Songs' : activePlaylist === 'all' ? (tab === 'Search' ? 'Search results' : 'Your sound, your space.') : playlists.find(p=>p.id===activePlaylist)?.name || 'Your music';
+  const activeTitle = tab === 'Liked Songs' ? 'Liked Songs' : tab === 'Recently Played' ? 'Recently Played' : activePlaylist === 'all' ? (tab === 'Search' ? 'Search results' : 'Your sound, your space.') : playlists.find(p=>p.id===activePlaylist)?.name || 'Your music';
 
   return (
     <div className="app-shell">
