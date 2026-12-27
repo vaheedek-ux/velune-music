@@ -133,3 +133,7 @@ body{background:radial-gradient(ellipse at 65% -15%,#24133c 0,transparent 38%),#
 .player-cover{width:41px;height:41px}
 }
 @media(max-width:380px){.hero-copy h1{font-size:43px}.feature-card{gap:7px}.feature-art{width:42px;height:42px}}
+
+/* VYBE 3.0 account + library refinements */
+.account-button{display:inline-flex;align-items:center;gap:8px;border:1px solid #76519b;background:linear-gradient(135deg,#2b1b3c,#17111f);color:#e9d7ff;border-radius:999px;padding:9px 15px;font-size:11px;font-weight:700;transition:.2s}.account-button:hover{border-color:#c58aff;background:#352047;transform:translateY(-1px)}.auth-modal{border-color:#62427e;background:linear-gradient(155deg,#21152d,#111015 70%);box-shadow:0 25px 90px #000b,0 0 45px #9e5ce522}.auth-modal h2{letter-spacing:-.8px}.auth-modal input{margin-top:8px}.auth-switch{display:block;width:100%;border:0;background:none;color:#c58aff;font-size:11px;margin-top:16px;padding:8px}.auth-switch:hover{color:#fff}.recent-icon{background:linear-gradient(135deg,#43306d,#9161c9)}
+@media(max-width:720px){.top-actions{display:flex!important;gap:0}.account-button{padding:8px 11px;font-size:10px}.topbar{gap:10px}.search-wrap{width:auto;flex:1}.search-wrap kbd{display:none}}
